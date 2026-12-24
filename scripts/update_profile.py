@@ -1,141 +1,184 @@
 #!/usr/bin/env python3
-"""Regenerate languages.svg from live GitHub data and refresh the Substack
-post list in README.md. Standard library only; run by .github/workflows/profile.yml."""
+"""Regenerate assets/*.svg from live GitHub data and refresh the Substack post
+list in README.md. Run daily by .github/workflows/profile.yml.
+
+Needs GITHUB_TOKEN. Pillow is optional: without it the portrait in
+scripts/avatar.json is reused as is."""
+import io
 import json
 import math
 import os
 import re
 import sys
-import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from html import escape
 from pathlib import Path
 
+import cards
+
 USER = os.environ.get("PROFILE_USER", "6sLOGAN78")
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
 FEED = "https://thelearningcurvenjack.substack.com/feed"
 AUTHOR = "ayush maurya"
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+AVATAR = ROOT / "scripts" / "avatar.json"
+
+# Projects to show off, in order; the first is the center of the constellation.
+# Adding one here also needs a matching <a><img></a> in README.md.
+FEATURED = {
+    "devRAG": "Enterprise RAG with hybrid BM25 + dense retrieval, reranking, tenant isolation and RBAC",
+    "RedrobRanker": "CPU-optimized 11-stage candidate ranking: BM25 + FAISS, cross-encoder reranking, local LLM rationales",
+    "NetSure": "Network intrusion detection on CICIDS2017 with DVC, MLflow and Optuna-tuned XGBoost",
+    "SiLabs": "EFR32/ESP32 ICU telemetry with a stacking meta neural network for triage",
+    "protask": "Task management on a Go (Echo) REST API with PostgreSQL, Redis queues and a React SPA",
+    "show-its-work": "Deterministic KPI diagnosis engine where the LLM never computes a number",
+}
 # Markup/notebook bytes swamp real source code, so they are left out.
 EXCLUDE = {"Jupyter Notebook", "HTML", "CSS", "SCSS", "TeX", "Makefile", "Dockerfile", "Procfile"}
-TOP = 6
-SHADES = ["#ffffff", "#d4d4d8", "#a1a1aa", "#71717a", "#52525b", "#3f3f46"]
-ROOT = Path(__file__).resolve().parent.parent
-R = 70
+
+# privacy: PUBLIC matters: a personal token run locally could otherwise put
+# private repo names and commit messages on a public page.
+QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    name login avatarUrl(size: 256)
+    followers { totalCount }
+    pullRequests { totalCount }
+    contributionsCollection {
+      totalCommitContributions
+      contributionCalendar { totalContributions weeks { contributionDays { weekday contributionCount } } }
+    }
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
+      nodes {
+        name createdAt pushedAt stargazerCount
+        primaryLanguage { name color }
+        languages(first: 20) { edges { size node { name color } } }
+        defaultBranchRef { target { ... on Commit { history(first: 6) { nodes {
+          messageHeadline committedDate author { user { login } }
+        } } } } }
+      }
+    }
+  }
+}"""
 
 
-def get(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "profile-readme", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=30) as res:
+def get(url, headers=None, data=None):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "profile-readme", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=60) as res:
         return res.read()
 
 
-def gh(path):
-    headers = {"Accept": "application/vnd.github+json"}
-    if TOKEN:
-        headers["Authorization"] = f"Bearer {TOKEN}"
-    return json.loads(get(f"https://api.github.com{path}", headers))
+def fetch_user():
+    token = os.environ.get("GITHUB_TOKEN") or sys.exit("GITHUB_TOKEN is required")
+    body = json.dumps({"query": QUERY, "variables": {"login": USER}}).encode()
+    reply = json.loads(get("https://api.github.com/graphql", {"Authorization": f"Bearer {token}"}, body))
+    if reply.get("errors"):
+        sys.exit(f"GitHub API error: {reply['errors']}")
+    return reply["data"]["user"]
 
 
-def language_totals():
-    repos, page = [], 1
-    while True:
-        batch = gh(f"/users/{USER}/repos?per_page=100&type=owner&page={page}")
-        repos += batch
-        if len(batch) < 100:
-            break
-        page += 1
-    repos = [r for r in repos if not r["fork"]]
-    totals, counted = {}, 0
+def language_shares(repos):
+    totals, colors = {}, {}
     for repo in repos:
-        # A repo deleted or made private mid-run 404s; skip it rather than fail.
-        try:
-            langs = gh(f"/repos/{repo['full_name']}/languages")
-        except urllib.error.HTTPError as err:
-            print(f"skipped {repo['full_name']}: {err}", file=sys.stderr)
-            continue
-        counted += 1
-        for lang, size in langs.items():
-            if lang not in EXCLUDE:
+        for edge in repo["languages"]["edges"]:
+            name = edge["node"]["name"]
+            if name not in EXCLUDE:
                 # Square root per repo so one vendored SDK dump cannot dominate.
-                totals[lang] = totals.get(lang, 0) + math.sqrt(size)
-    return totals, counted
+                totals[name] = totals.get(name, 0) + math.sqrt(edge["size"])
+                colors[name] = edge["node"]["color"] or "#8b949e"
+    whole = sum(totals.values())
+    return [(n, colors[n], t / whole * 100) for n, t in sorted(totals.items(), key=lambda kv: -kv[1])]
 
 
-def render_svg(totals, repo_count):
-    ranked = sorted(totals.items(), key=lambda kv: -kv[1])
-    top, rest = ranked[:TOP], ranked[TOP:]
-    if rest:
-        top = ranked[: TOP - 1] + [("Other", sum(size for _, size in rest))]
-    total = sum(size for _, size in top)
-    rows = [(name, size / total * 100) for name, size in top]
+def streaks(counts):
+    """(current, best) runs of active days; a quiet today does not end a streak."""
+    best = run = 0
+    for n in counts:
+        run = run + 1 if n else 0
+        best = max(best, run)
+    if counts and not counts[-1]:
+        counts = counts[:-1]
+    current = 0
+    for n in reversed(counts):
+        if not n:
+            break
+        current += 1
+    return current, best
 
-    segments, legend, start = [], [], 0.0
-    for i, (name, pct) in enumerate(rows):
-        shade, end = SHADES[i], start + min(pct, 99.99) / 100 * 2 * math.pi
-        x1, y1 = 150 + R * math.sin(start), 135 - R * math.cos(start)
-        x2, y2 = 150 + R * math.sin(end), 135 - R * math.cos(end)
-        segments.append(
-            f'    <path d="M {x1:.2f} {y1:.2f} A {R} {R} 0 {int(end - start > math.pi)} 1 {x2:.2f} {y2:.2f}"'
-            f' fill="none" stroke="{shade}" stroke-width="26" />'
-        )
-        start = end
-        legend.append(
-            f'    <g transform="translate(0, {i * 24})">\n'
-            f'      <rect x="0" y="0" width="10" height="10" rx="2" fill="{shade}" />\n'
-            f'      <text x="18" y="9" class="label">{escape(name)}</text>\n'
-            f'      <text x="280" y="9" class="percent" text-anchor="end">{pct:.1f}%</text>\n'
-            f'      <rect x="110" y="2" width="115" height="6" class="bar-bg" />\n'
-            f'      <rect x="110" y="2" width="{max(115 * pct / 100, 2):.2f}" height="6" rx="3" fill="{shade}" />\n'
-            f"    </g>"
-        )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 260" width="100%">
-  <defs>
-    <style>
-      .title {{ font-family: 'Orbitron', 'JetBrains Mono', monospace; font-weight: 800; font-size: 13px; fill: #ffffff; letter-spacing: 2px; }}
-      .subtitle {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; fill: #71717a; letter-spacing: 1px; }}
-      .label {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; fill: #fafafa; font-weight: 600; }}
-      .percent {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; fill: #a1a1aa; font-weight: 400; }}
-      .center-title {{ font-family: 'Orbitron', 'JetBrains Mono', monospace; font-size: 16px; fill: #ffffff; font-weight: 800; text-anchor: middle; }}
-      .center-sub {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 8px; fill: #71717a; text-anchor: middle; letter-spacing: 1px; }}
-      .bar-bg {{ fill: #18181b; rx: 3px; }}
-      .pulse {{ animation: pulse 2s ease-in-out infinite; }}
-      @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
-    </style>
+def latest_commits(repos):
+    found = []
+    for repo in repos:
+        if repo["name"] == USER or not repo["defaultBranchRef"]:
+            continue
+        for c in repo["defaultBranchRef"]["target"]["history"]["nodes"]:
+            if ((c["author"] or {}).get("user") or {}).get("login") == USER:
+                found.append((c["committedDate"], repo["name"], c["messageHeadline"]))
+    return [(repo, message) for _, repo, message in sorted(found, reverse=True)]
 
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255, 255, 255, 0.02)" stroke-width="1"/>
-    </pattern>
-  </defs>
 
-  <rect width="650" height="260" rx="10" fill="#030303" stroke="#27272a" stroke-width="1.5" />
-  <rect width="650" height="260" rx="10" fill="url(#grid)" />
+def load_avatar(url):
+    """Sample the avatar into a grid of colors, with the flat background as None."""
+    try:
+        from PIL import Image
 
-  <g transform="translate(25, 30)">
-    <text x="0" y="0" class="title">MOST USED LANGUAGES</text>
-    <text x="0" y="16" class="subtitle">// TELEMETRY &amp; CODEBASE DISTRIBUTION</text>
-    <line x1="0" y1="26" x2="600" y2="26" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
-  </g>
+        size = 44
+        img = Image.open(io.BytesIO(get(url))).convert("RGB")
+        back = img.getpixel((2, 2))
+        small = img.resize((size, size), Image.LANCZOS)
+        grid = []
+        for y in range(size):
+            row = [small.getpixel((x, y)) for x in range(size)]
+            grid.append(["#%02x%02x%02x" % p if sum(abs(a - b) for a, b in zip(p, back)) > 60 else None for p in row])
+        AVATAR.write_text(json.dumps({"ascii": grid}))
+    except Exception as err:
+        print(f"avatar refresh skipped: {err}", file=sys.stderr)
+    return json.loads(AVATAR.read_text())
 
-  <g transform="translate(0, 15)">
-    <circle cx="150" cy="135" r="{R}" fill="none" stroke="#18181b" stroke-width="26" />
-{chr(10).join(segments)}
-    <circle cx="150" cy="135" r="54" fill="#030303" stroke="#27272a" stroke-width="1" />
-    <text x="150" y="134" class="center-title">{repo_count}</text>
-    <text x="150" y="148" class="center-sub">PUBLIC REPOS</text>
-  </g>
 
-  <g transform="translate(280, 85)">
-{chr(10).join(legend)}
-  </g>
+def slim(repo):
+    lang = repo["primaryLanguage"] or {}
+    return {
+        "name": repo["name"],
+        "lang": lang.get("name", "Docs"),
+        "color": lang.get("color") or "#8b949e",
+        "created": datetime.strptime(repo["createdAt"], "%Y-%m-%dT%H:%M:%SZ"),
+        "pushed": datetime.strptime(repo["pushedAt"], "%Y-%m-%dT%H:%M:%SZ"),
+        "about": FEATURED.get(repo["name"], ""),
+    }
 
-  <g transform="translate(25, 238)">
-    <circle class="pulse" cx="4" cy="-4" r="3" fill="#ffffff" />
-    <text x="14" y="-1" class="subtitle" style="font-size: 8px;">LIVE // AUTO-GENERATED DAILY FROM GITHUB API</text>
-  </g>
-</svg>
-"""
+
+def build(user):
+    raw = user["repositories"]["nodes"]
+    repos = [slim(r) for r in raw if r["name"] != USER]
+    by_name = {r["name"]: r for r in repos}
+    calendar = user["contributionsCollection"]["contributionCalendar"]
+    weeks = [[(day["weekday"], day["contributionCount"]) for day in w["contributionDays"]] for w in calendar["weeks"]]
+    counts = [n for week in weeks for _, n in week]
+    current, best = streaks(counts)
+    newest = sorted((r for r in repos if r["name"] not in FEATURED), key=lambda r: r["created"])
+    return {
+        "name": user["name"] or USER,
+        "login": user["login"],
+        "avatar": load_avatar(user["avatarUrl"]),
+        "followers": user["followers"]["totalCount"],
+        "prs": user["pullRequests"]["totalCount"],
+        "repos": len(raw),
+        "stars": sum(r["stargazerCount"] for r in raw),
+        "contributions": calendar["totalContributions"],
+        "commits_year": user["contributionsCollection"]["totalCommitContributions"],
+        "weeks": weeks,
+        "active_days": sum(1 for n in counts if n),
+        "streak": current,
+        "best_streak": best,
+        "languages": language_shares(raw),
+        "commits": latest_commits(raw),
+        "active": repos,
+        "featured": [by_name[n] for n in FEATURED if n in by_name],
+        "launches": newest[-6:],
+    }
 
 
 def substack_posts():
@@ -150,22 +193,24 @@ def substack_posts():
 def update_readme(posts):
     readme = ROOT / "README.md"
     block = "\n".join(f'- <a href="{escape(link)}"><b>{escape(title)}</b></a>' for title, link in posts)
-    text = readme.read_text()
+    old = readme.read_text()
     new = re.sub(
         r"(<!-- SUBSTACK:START -->).*?(<!-- SUBSTACK:END -->)",
         lambda m: f"{m.group(1)}\n{block}\n{m.group(2)}",
-        text,
+        old,
         flags=re.S,
     )
-    if new != text:
+    if new != old:
         readme.write_text(new)
 
 
 def main():
-    totals, repo_count = language_totals()
-    if not totals:
-        sys.exit("no language data returned")
-    (ROOT / "languages.svg").write_text(render_svg(totals, repo_count))
+    data = build(fetch_user())
+    ASSETS.mkdir(exist_ok=True)
+    for card in (cards.hero, cards.studio, cards.stats, cards.motion, cards.spectrum, cards.constellation, cards.timeline, cards.energy):
+        (ASSETS / f"{card.__name__}.svg").write_text(card(data))
+    for repo in data["featured"]:
+        (ASSETS / f"project-{repo['name']}.svg").write_text(cards.project(repo))
 
     # The feed only carries recent posts and may be unreachable from CI;
     # in either case keep whatever the README already lists.

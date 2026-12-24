@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 284" width="1000" height="284" role="img">
+<title>Currently building: TopFit, devRAG, Sentinel</title>
+<style>
+  text { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 60s linear infinite; }
+  .blink { animation: blink 1.2s steps(2) infinite; }
+  .glow { animation: glow 4s ease-in-out infinite; }
+  .rise { animation: rise 3.5s ease-in-out infinite; }
+  .flow { animation: flow 2.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes glow { 50% { opacity: .35; } }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(6px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs><clipPath id="card"><rect width="1000" height="284" rx="20"/></clipPath></defs>
+<g clip-path="url(#card)"><rect x="0" y="0" width="1000" height="284" fill="#070b18" />
+<text x="40" y="48" font-size="13" fill="#93a0c0" text-anchor="start" letter-spacing="3">CURRENTLY BUILDING</text><text x="40" y="86" font-size="27" fill="#f1f5ff" text-anchor="start" >Ideas taking shape</text><path d="M40 112H960" stroke="#263257" stroke-dasharray="9 14"/><text x="46" y="164" font-size="38" fill="#7aa2ff" text-anchor="start" >01</text><path d="M46 188H316" stroke="#263257"/><text x="46" y="224" font-size="18" fill="#f1f5ff" text-anchor="start" >TopFit</text><text x="46" y="250" font-size="13" fill="#93a0c0" text-anchor="start" >Python · pushed 24 Dec 2026</text><text x="358" y="164" font-size="38" fill="#7aa2ff" text-anchor="start" >02</text><path d="M358 188H628" stroke="#263257"/><text x="358" y="224" font-size="18" fill="#f1f5ff" text-anchor="start" >devRAG</text><text x="358" y="250" font-size="13" fill="#93a0c0" text-anchor="start" >Python · pushed 17 Dec 2026</text><text x="670" y="164" font-size="38" fill="#7aa2ff" text-anchor="start" >03</text><path d="M670 188H940" stroke="#263257"/><text x="670" y="224" font-size="18" fill="#f1f5ff" text-anchor="start" >Sentinel</text><text x="670" y="250" font-size="13" fill="#93a0c0" text-anchor="start" >Go · pushed 01 Dec 2026</text>
+</g>
+<rect x=".75" y=".75" width="998.5" height="282.5" rx="19.5" fill="none" stroke="#263257" stroke-width="1.5"/>
+</svg>
