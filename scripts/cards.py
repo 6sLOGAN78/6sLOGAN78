@@ -119,52 +119,6 @@ def badge(cx, cy, lang, color, size=30):
     )
 
 
-def hero(d):
-    defs = (
-        f'<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="{DIM}" stroke-opacity=".55"/></pattern>'
-        f'<pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#33405f"/><path d="M0 1h4M1 3.5h4" stroke="{INK}" stroke-width="1.5"/></pattern>'
-        '<radialGradient id="halo"><stop stop-color="#1c4a80" stop-opacity=".6"/><stop offset="1" stop-color="#1c4a80" stop-opacity="0"/></radialGradient>'
-    )
-    body = [rect(0, 0, W, 580, "url(#grid)")]
-    body.append(text(40, 46, "AI/ML SYSTEMS / BACKEND INFRASTRUCTURE", 13, MUTED, extra='letter-spacing="3"'))
-    body.append(text(960, 46, "@" + d["login"], 13, MUTED, "end"))
-    body.append(text(42, 126, "HELLO, WORLD. I'M", 15, BLUE, extra='letter-spacing="5"'))
-    for i, word in enumerate(d["name"].split()[:2]):
-        y = 212 + i * 88
-        bold = 'font-weight="700" letter-spacing="2"'
-        for off in (5, 4, 3, 2, 1):
-            body.append(text(42 + off, y + off, word, 88, "#1b2a52", extra=bold))
-        body.append(text(42, y, word, 88, "url(#weave)", extra=bold + f' stroke="{INK}" stroke-width="1"'))
-    body.append(text(42, 370, " / ".join(name for name, _, _ in d["languages"][:4]), 18))
-    body.append(text(42, 400, "ML systems · low-latency backends · robotics", 14, MUTED))
-
-    cx, cy = 770, 252
-    body.append(f'<circle cx="{cx}" cy="{cy}" r="190" fill="url(#halo)"/><circle cx="{cx}" cy="{cy}" r="190" fill="none" stroke="{DIM}"/>')
-    body.append(f'<circle class="spin" cx="{cx}" cy="{cy}" r="181" fill="none" stroke="{BLUE}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="110 79.5"/>')
-    grid = d["avatar"]["ascii"]
-    # Fit the subject, not the whole avatar, to the ring.
-    rows = [i for i, row in enumerate(grid) if any(row)] or [0]
-    cols = [c for row in grid for c, color in enumerate(row) if color] or [0]
-    cell = 270 / max(rows[-1] - rows[0] + 1, max(cols) - min(cols) + 1)
-    left, top = cx - cell * (min(cols) + max(cols) + 1) / 2, cy - cell * (rows[0] + rows[-1] + 1) / 2
-    glyphs = []
-    for r, row in enumerate(grid):
-        for c, color in enumerate(row):
-            if color:
-                lum = sum(int(color[i : i + 2], 16) for i in (1, 3, 5)) / 765
-                x, y = left + c * cell, top + (r + 0.85) * cell
-                glyphs.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="{color}">{"@" if lum > .75 else "#" if lum > .5 else "+" if lum > .25 else ":"}</text>')
-    body.append(f'<g font-size="{cell * 1.25:.1f}" font-weight="700">{"".join(glyphs)}</g>')
-
-    body.append(f'<path d="M40 468H960" stroke="{EDGE}"/>')
-    stats = [("REPOSITORIES", d["repos"]), ("STARS", d["stars"]), ("CONTRIBUTIONS", d["contributions"]), ("FOLLOWERS", d["followers"])]
-    for i, (label, value) in enumerate(stats):
-        x = 42 + i * 236
-        body.append(text(x, 502, label, 12, MUTED, extra='letter-spacing="2"') + text(x, 542, f"{value:,}", 31))
-        body.append(f'<circle class="glow" cx="{x + 190}" cy="498" r="3.5" fill="{BLUE}"/>')
-    return svg(580, f"{d['name']}: {d['contributions']:,} contributions in the last year", "".join(body), defs=defs)
-
-
 def studio(d):
     """Pixel room at night, on an 8px grid. Monitor = latest commits, books = languages, trophies = stars."""
     b = []

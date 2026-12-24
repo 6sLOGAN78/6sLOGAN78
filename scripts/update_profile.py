@@ -2,9 +2,7 @@
 """Regenerate assets/*.svg from live GitHub data and refresh the Substack post
 list in README.md. Run daily by .github/workflows/profile.yml.
 
-Needs GITHUB_TOKEN. Pillow is optional: without it the portrait in
-scripts/avatar.json is reused as is."""
-import io
+Needs GITHUB_TOKEN. Standard library only."""
 import json
 import math
 import os
@@ -23,7 +21,6 @@ FEED = "https://thelearningcurvenjack.substack.com/feed"
 AUTHOR = "ayush maurya"
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
-AVATAR = ROOT / "scripts" / "avatar.json"
 
 # Projects to show off, in order; the first is the center of the constellation.
 # Adding one here also needs a matching <a><img></a> in README.md.
@@ -43,8 +40,7 @@ EXCLUDE = {"Jupyter Notebook", "HTML", "CSS", "SCSS", "TeX", "Makefile", "Docker
 QUERY = """
 query($login: String!) {
   user(login: $login) {
-    name login avatarUrl(size: 256)
-    followers { totalCount }
+    name
     pullRequests { totalCount }
     contributionsCollection {
       totalCommitContributions
@@ -119,25 +115,6 @@ def latest_commits(repos):
     return [(repo, message) for _, repo, message in sorted(found, reverse=True)]
 
 
-def load_avatar(url):
-    """Sample the avatar into a grid of colors, with the flat background as None."""
-    try:
-        from PIL import Image
-
-        size = 44
-        img = Image.open(io.BytesIO(get(url))).convert("RGB")
-        back = img.getpixel((2, 2))
-        small = img.resize((size, size), Image.LANCZOS)
-        grid = []
-        for y in range(size):
-            row = [small.getpixel((x, y)) for x in range(size)]
-            grid.append(["#%02x%02x%02x" % p if sum(abs(a - b) for a, b in zip(p, back)) > 60 else None for p in row])
-        AVATAR.write_text(json.dumps({"ascii": grid}))
-    except Exception as err:
-        print(f"avatar refresh skipped: {err}", file=sys.stderr)
-    return json.loads(AVATAR.read_text())
-
-
 def slim(repo):
     lang = repo["primaryLanguage"] or {}
     return {
@@ -161,11 +138,7 @@ def build(user):
     newest = sorted((r for r in repos if r["name"] not in FEATURED), key=lambda r: r["created"])
     return {
         "name": user["name"] or USER,
-        "login": user["login"],
-        "avatar": load_avatar(user["avatarUrl"]),
-        "followers": user["followers"]["totalCount"],
         "prs": user["pullRequests"]["totalCount"],
-        "repos": len(raw),
         "stars": sum(r["stargazerCount"] for r in raw),
         "contributions": calendar["totalContributions"],
         "commits_year": user["contributionsCollection"]["totalCommitContributions"],
@@ -207,7 +180,7 @@ def update_readme(posts):
 def main():
     data = build(fetch_user())
     ASSETS.mkdir(exist_ok=True)
-    for card in (cards.hero, cards.studio, cards.stats, cards.motion, cards.spectrum, cards.constellation, cards.timeline, cards.energy):
+    for card in (cards.studio, cards.stats, cards.motion, cards.spectrum, cards.constellation, cards.timeline, cards.energy):
         (ASSETS / f"{card.__name__}.svg").write_text(card(data))
     for repo in data["featured"]:
         (ASSETS / f"project-{repo['name']}.svg").write_text(cards.project(repo))

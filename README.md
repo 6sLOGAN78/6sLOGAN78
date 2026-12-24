@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="assets/hero.svg" width="100%" alt="Ayush Maurya, AI/ML systems and backend engineer" />
-</p>
-
-<p align="center">
   <b>AI/ML systems and backend engineer</b><br />
   I bridge the gap between autonomous deep learning systems and high-performance backend pipelines.
 </p>
