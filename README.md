@@ -1,3 +1,11 @@
+## Inside the studio
+
+<p align="center">
+  <img src="assets/studio.svg" width="100%" alt="Pixel-art desk at night with a monitor showing my latest commits" />
+</p>
+
+<p align="center"><sub>The monitor shows my latest public commits, the shelf holds a book for each top language, and every star earns a trophy.</sub></p>
+
 <p align="center">
   <b>AI/ML systems and backend engineer</b><br />
   I bridge the gap between autonomous deep learning systems and high-performance backend pipelines.
@@ -8,16 +16,6 @@
   <a href="https://github.com/6sLOGAN78?tab=repositories">Repositories</a> ·
   <a href="https://thelearningcurvenjack.substack.com">The Learning Curve</a>
 </p>
-
-<p align="center">✦ ─────────────────────────── ✦</p>
-
-## Inside the studio
-
-<p align="center">
-  <img src="assets/studio.svg" width="100%" alt="Pixel-art desk at night with a monitor showing my latest commits" />
-</p>
-
-<p align="center"><sub>The monitor shows my latest public commits, the shelf holds a book for each top language, and every star earns a trophy.</sub></p>
 
 <p align="center">
   <img src="assets/stats.svg" width="100%" alt="Commits, pull requests, current streak and best streak" />
