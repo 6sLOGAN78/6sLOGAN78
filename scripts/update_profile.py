@@ -29,11 +29,11 @@ AVATAR = ROOT / "scripts" / "avatar.json"
 # Adding one here also needs a matching <a><img></a> in README.md.
 FEATURED = {
     "devRAG": "Enterprise RAG with hybrid BM25 + dense retrieval, reranking, tenant isolation and RBAC",
-    "RedrobRanker": "CPU-optimized 11-stage candidate ranking: BM25 + FAISS, cross-encoder reranking, local LLM rationales",
-    "NetSure": "Network intrusion detection on CICIDS2017 with DVC, MLflow and Optuna-tuned XGBoost",
-    "SiLabs": "EFR32/ESP32 ICU telemetry with a stacking meta neural network for triage",
-    "protask": "Task management on a Go (Echo) REST API with PostgreSQL, Redis queues and a React SPA",
-    "show-its-work": "Deterministic KPI diagnosis engine where the LLM never computes a number",
+    "sipSup": "Personal AI assistant with fast streaming, persistent SQLite memory, web search and workflows",
+    "TopFit": "LLM job matching: hybrid search and multi-stage ranking over live job listings, with honest reasons",
+    "Flux": "Production-ready Go backend service on Echo and PostgreSQL, with migrations and container-based tests",
+    "Aegis": "Zero-trust access gateway in Go with OPA/Rego policies, workload mTLS and durable audit streaming",
+    "Sentinel": "Real-time threat detection: Go services, Kafka, event-time rules, ClickHouse and a live React dashboard",
 }
 # Markup/notebook bytes swamp real source code, so they are left out.
 EXCLUDE = {"Jupyter Notebook", "HTML", "CSS", "SCSS", "TeX", "Makefile", "Dockerfile", "Procfile"}

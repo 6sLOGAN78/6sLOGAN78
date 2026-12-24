@@ -53,11 +53,11 @@ I specialize in **AI/ML systems** and **backend infrastructure**: training speci
 
 <p align="center">
   <a href="https://github.com/6sLOGAN78/devRAG"><img src="assets/project-devRAG.svg" width="49%" alt="devRAG: Enterprise RAG with hybrid BM25 + dense retrieval, reranking, tenant isolation and RBAC" /></a>
-  <a href="https://github.com/6sLOGAN78/RedrobRanker"><img src="assets/project-RedrobRanker.svg" width="49%" alt="RedrobRanker: CPU-optimized 11-stage candidate ranking: BM25 + FAISS, cross-encoder reranking, local LLM rationales" /></a>
-  <a href="https://github.com/6sLOGAN78/NetSure"><img src="assets/project-NetSure.svg" width="49%" alt="NetSure: Network intrusion detection on CICIDS2017 with DVC, MLflow and Optuna-tuned XGBoost" /></a>
-  <a href="https://github.com/6sLOGAN78/SiLabs"><img src="assets/project-SiLabs.svg" width="49%" alt="SiLabs: EFR32/ESP32 ICU telemetry with a stacking meta neural network for triage" /></a>
-  <a href="https://github.com/6sLOGAN78/protask"><img src="assets/project-protask.svg" width="49%" alt="protask: Task management on a Go (Echo) REST API with PostgreSQL, Redis queues and a React SPA" /></a>
-  <a href="https://github.com/6sLOGAN78/show-its-work"><img src="assets/project-show-its-work.svg" width="49%" alt="show-its-work: Deterministic KPI diagnosis engine where the LLM never computes a number" /></a>
+  <a href="https://github.com/6sLOGAN78/sipSup"><img src="assets/project-sipSup.svg" width="49%" alt="sipSup: Personal AI assistant with fast streaming, persistent SQLite memory, web search and workflows" /></a>
+  <a href="https://github.com/6sLOGAN78/TopFit"><img src="assets/project-TopFit.svg" width="49%" alt="TopFit: LLM job matching: hybrid search and multi-stage ranking over live job listings, with honest reasons" /></a>
+  <a href="https://github.com/6sLOGAN78/Flux"><img src="assets/project-Flux.svg" width="49%" alt="Flux: Production-ready Go backend service on Echo and PostgreSQL, with migrations and container-based tests" /></a>
+  <a href="https://github.com/6sLOGAN78/Aegis"><img src="assets/project-Aegis.svg" width="49%" alt="Aegis: Zero-trust access gateway in Go with OPA/Rego policies, workload mTLS and durable audit streaming" /></a>
+  <a href="https://github.com/6sLOGAN78/Sentinel"><img src="assets/project-Sentinel.svg" width="49%" alt="Sentinel: Real-time threat detection: Go services, Kafka, event-time rules, ClickHouse and a live React dashboard" /></a>
 </p>
 
 <p align="center">
