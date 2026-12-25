@@ -119,8 +119,13 @@ def badge(cx, cy, lang, color, size=30):
     )
 
 
+def star_count(repo):
+    n = repo["stargazerCount"]
+    return f"★ {n / 1000:.1f}K" if n >= 1000 else f"★ {n}"
+
+
 def studio(d):
-    """Pixel room at night, on an 8px grid. Monitor = latest commits, books = languages, trophies = stars."""
+    """Pixel room at night, on an 8px grid. Monitor and trophies = merged open source PRs, books = languages."""
     b = []
     for x in range(0, W, 80):
         b.append(rect(x, 0, 40, 400, "#121936"))
@@ -150,10 +155,12 @@ def studio(d):
     b.append(rect(341, 176, 8, 156, "#4b5570") + rect(318, 160, 54, 24, "#f5c84b") + rect(325, 328, 40, 8, "#4b5570"))
     # monitor
     b.append(rect(384, 124, 296, 192, "#3b4766") + rect(392, 132, 280, 172, "#040a1c"))
-    b.append(text(402, 152, "$ git log --oneline", 12, "#cdd8f5"))
-    for i, (repo, message) in enumerate(d["commits"][:7]):
-        b.append(text(402, 172 + i * 18, clip(f"{repo}: {message}", 36), 11.5, "#7ee787"))
-    b.append(rect(402, 290, 8, 9, "#7ee787", 'class="blink"'))
+    b.append(text(402, 152, "$ gh pr list --state merged", 12, "#cdd8f5"))
+    for i, pr in enumerate(d["merged"][:5]):
+        y = 177 + i * 23
+        b.append(f'<path d="M403 {y - 5}l4 4l7 -8" fill="none" stroke="#7ee787" stroke-width="2.5"/>')
+        b.append(text(422, y, clip(pr["repository"]["name"], 20), 14, "#7ee787") + text(662, y, star_count(pr["repository"]), 13, "#f5c84b", "end"))
+    b.append(text(402, 295, f"{len(d['merged'])} PRs merged in open source", 12, "#cdd8f5") + rect(622, 286, 8, 10, "#7ee787", 'class="blink"'))
     b.append(rect(512, 316, 40, 12, "#2c3650") + rect(472, 328, 120, 8, "#2c3650"))
     # desk, mug, chair
     b.append(rect(290, 336, 440, 22, "#6a4a3a") + rect(310, 358, 14, 50, "#513629") + rect(696, 358, 14, 50, "#513629"))
@@ -166,7 +173,7 @@ def studio(d):
     for i, (_, color, _) in enumerate(d["languages"][:6]):
         h = 48 + (i * 7) % 16
         b.append(rect(772 + i * 28, 212 - h, 22, h, color) + rect(772 + i * 28, 212 - h + 8, 22, 5, "#070b18", 'opacity=".45"'))
-    for i in range(min(d["stars"], 6)):
+    for i in range(min(len(d["merged"]), 6)):
         x = 776 + i * 30
         b.append(rect(x, 268, 20, 12, "#f5c84b") + rect(x + 7, 280, 6, 8, "#d9a92f") + rect(x + 2, 288, 16, 8, "#d9a92f"))
     # plant
@@ -176,7 +183,7 @@ def studio(d):
     b.append(rect(792, 392, 32, 10, "#d08b45") + rect(816, 380, 72, 28, "#eba65a") + rect(872, 364, 32, 32, "#eba65a") + rect(872, 356, 8, 8, "#eba65a") + rect(896, 356, 8, 8, "#eba65a"))
     b.append(rect(828, 388, 36, 4, "#d08b45") + rect(880, 380, 6, 3, "#5a3a1f") + rect(892, 380, 6, 3, "#5a3a1f"))
     b.append(pixels(916, 332, "Z", 3, MUTED, 'class="rise"') + pixels(940, 314, "Z", 2, MUTED, 'class="rise" style="animation-delay:-1.7s"'))
-    return svg(520, f"Pixel-art desk at night. The monitor shows {d['name']}'s latest public commits", "".join(b), bg="#0f1530")
+    return svg(520, f"Pixel-art desk at night. The monitor lists {d['name']}'s merged open source pull requests: " + ", ".join(f"{p['repository']['name']} {star_count(p['repository'])}" for p in d["merged"][:5]), "".join(b), bg="#0f1530")
 
 
 def stats(d):
@@ -259,6 +266,21 @@ def timeline(d):
         top = y - 82 if i % 2 == 0 else y + 56
         b.append(text(x, top, f"{repo['created']:%b %Y}", 12, MUTED, "middle") + text(x, top + 22, clip(repo["name"], 26), 15, anchor="middle") + text(x, top + 41, repo["lang"], 12, color, "middle"))
     return svg(400, "Newest projects: " + ", ".join(r["name"] for r in repos), "".join(b))
+
+
+def opensource(d):
+    prs = d["merged"][:8]
+    b = [heading("OPEN SOURCE", "Merged into projects people use")]
+    for i, pr in enumerate(prs):
+        y, repo = 152 + i * 62, pr["repository"]
+        b.append(f'<circle cx="54" cy="{y - 5}" r="7" fill="{GREEN}" fill-opacity=".25" stroke="{GREEN}" stroke-width="1.5"/>')
+        b.append(text(80, y, clip(repo["nameWithOwner"], 50), 17) + text(80, y + 23, clip(pr["title"], 92), 13, MUTED))
+        b.append(text(960, y, star_count(repo), 14, "#f5c84b", "end"))
+        if i:
+            b.append(f'<path d="M80 {y - 28}H960" stroke="{DIM}"/>')
+    y = 152 + len(prs) * 62
+    b.append(text(46, y + 4, f"{len(d['merged'])} merged · {len(d['in_review'])} in review", 14, MUTED))
+    return svg(y + 32, "Merged open source pull requests: " + ", ".join(p["repository"]["nameWithOwner"] for p in prs), "".join(b))
 
 
 def energy(d):

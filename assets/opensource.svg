@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 494" width="1000" height="494" role="img">
+<title>Merged open source pull requests: zhayujie/CowAgent, soxoj/maigret, nicolargo/glances, StarTrail-org/PixelRAG, scikit-learn-contrib/category_encoders</title>
+<style>
+  text { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 60s linear infinite; }
+  .blink { animation: blink 1.2s steps(2) infinite; }
+  .glow { animation: glow 4s ease-in-out infinite; }
+  .rise { animation: rise 3.5s ease-in-out infinite; }
+  .flow { animation: flow 2.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes glow { 50% { opacity: .35; } }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(6px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs><clipPath id="card"><rect width="1000" height="494" rx="20"/></clipPath></defs>
+<g clip-path="url(#card)"><rect x="0" y="0" width="1000" height="494" fill="#070b18" />
+<text x="40" y="48" font-size="13" fill="#93a0c0" text-anchor="start" letter-spacing="3">OPEN SOURCE</text><text x="40" y="86" font-size="27" fill="#f1f5ff" text-anchor="start" >Merged into projects people use</text><path d="M40 112H960" stroke="#263257" stroke-dasharray="9 14"/><circle cx="54" cy="147" r="7" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="1.5"/><text x="80" y="152" font-size="17" fill="#f1f5ff" text-anchor="start" >zhayujie/CowAgent</text><text x="80" y="175" font-size="13" fill="#93a0c0" text-anchor="start" >fix(edit): keep the indentation of a block sent without it</text><text x="960" y="152" font-size="14" fill="#f5c84b" text-anchor="end" >★ 48.5K</text><circle cx="54" cy="209" r="7" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="1.5"/><text x="80" y="214" font-size="17" fill="#f1f5ff" text-anchor="start" >soxoj/maigret</text><text x="80" y="237" font-size="13" fill="#93a0c0" text-anchor="start" >Graph, Neo4j, XMind: leave out _extractor</text><text x="960" y="214" font-size="14" fill="#f5c84b" text-anchor="end" >★ 42.2K</text><path d="M80 186H960" stroke="#1b2442"/><circle cx="54" cy="271" r="7" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="1.5"/><text x="80" y="276" font-size="17" fill="#f1f5ff" text-anchor="start" >nicolargo/glances</text><text x="80" y="299" font-size="13" fill="#93a0c0" text-anchor="start" >fix(amps): count every unit in the systemd AMP</text><text x="960" y="276" font-size="14" fill="#f5c84b" text-anchor="end" >★ 34.1K</text><path d="M80 248H960" stroke="#1b2442"/><circle cx="54" cy="333" r="7" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="1.5"/><text x="80" y="338" font-size="17" fill="#f1f5ff" text-anchor="start" >StarTrail-org/PixelRAG</text><text x="80" y="361" font-size="13" fill="#93a0c0" text-anchor="start" >feat(embed): apply a LoRA adapter when building an index on CPU/MPS</text><text x="960" y="338" font-size="14" fill="#f5c84b" text-anchor="end" >★ 11.5K</text><path d="M80 310H960" stroke="#1b2442"/><circle cx="54" cy="395" r="7" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="1.5"/><text x="80" y="400" font-size="17" fill="#f1f5ff" text-anchor="start" >scikit-learn-contrib/category_encoders</text><text x="80" y="423" font-size="13" fill="#93a0c0" text-anchor="start" >Handle all-missing columns in RankHotEncoder</text><text x="960" y="400" font-size="14" fill="#f5c84b" text-anchor="end" >★ 2.5K</text><path d="M80 372H960" stroke="#1b2442"/><text x="46" y="466" font-size="14" fill="#93a0c0" text-anchor="start" >5 merged · 9 in review</text>
+</g>
+<rect x=".75" y=".75" width="998.5" height="492.5" rx="19.5" fill="none" stroke="#263257" stroke-width="1.5"/>
+</svg>

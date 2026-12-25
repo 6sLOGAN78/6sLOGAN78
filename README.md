@@ -1,10 +1,10 @@
 ## Inside the studio
 
 <p align="center">
-  <img src="assets/studio.svg" width="100%" alt="Pixel-art desk at night with a monitor showing my latest commits" />
+  <img src="assets/studio.svg" width="100%" alt="Pixel-art desk at night with a monitor listing my merged open source pull requests and each project's stars" />
 </p>
 
-<p align="center"><sub>The monitor shows my latest public commits, the shelf holds a book for each top language, and every star earns a trophy.</sub></p>
+<p align="center"><sub>The monitor lists my pull requests merged into open source projects, with each project's stars. Every merge earns a trophy, and the shelf holds a book for each top language.</sub></p>
 
 <p align="center">
   <b>AI/ML systems and backend engineer</b><br />
@@ -57,6 +57,20 @@ I specialize in **AI/ML systems** and **backend infrastructure**: training speci
 <p align="center">
   <img src="assets/timeline.svg" width="100%" alt="Timeline of my newest projects" />
 </p>
+
+<p align="center">✦ ─────────────────────────── ✦</p>
+
+## Open source
+
+<p align="center">
+  <img src="assets/opensource.svg" width="100%" alt="My merged pull requests to open source projects" />
+</p>
+
+<!-- OPENSOURCE:START -->
+**Merged:** <a href="https://github.com/zhayujie/CowAgent/pull/4571">CowAgent #4571</a> · <a href="https://github.com/soxoj/maigret/pull/3890">maigret #3890</a> · <a href="https://github.com/nicolargo/glances/pull/4005">glances #4005</a> · <a href="https://github.com/StarTrail-org/PixelRAG/pull/263">PixelRAG #263</a> · <a href="https://github.com/scikit-learn-contrib/category_encoders/pull/674">category_encoders #674</a>
+
+**In review:** <a href="https://github.com/HKUDS/LightRAG/pull/5616">LightRAG #5616</a> · <a href="https://github.com/tirth8205/code-review-graph/pull/1330">code-review-graph #1330</a> · <a href="https://github.com/assafelovic/gpt-researcher/pull/2610">gpt-researcher #2610</a> · <a href="https://github.com/ranaroussi/yfinance/pull/3134">yfinance #3134</a> · <a href="https://github.com/microsoft/SkillOpt/pull/609">SkillOpt #609</a> · <a href="https://github.com/agent0ai/agent-zero/pull/2162">agent-zero #2162</a> · <a href="https://github.com/The-PR-Agent/pr-agent/pull/5417">pr-agent #5417</a> · <a href="https://github.com/neuml/txtai/pull/2051">txtai #2051</a> · <a href="https://github.com/TwiN/gatus/pull/2007">gatus #2007</a>
+<!-- OPENSOURCE:END -->
 
 <p align="center">✦ ─────────────────────────── ✦</p>
 
