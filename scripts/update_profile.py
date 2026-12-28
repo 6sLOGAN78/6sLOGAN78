@@ -35,6 +35,9 @@ FEATURED = {
 # Pull requests to repos below this many stars (classmates' projects, course
 # assignments) are not listed as open source contributions.
 MIN_STARS = 100
+# Pull requests opened by someone else that merged with my commit in them; the
+# search below only finds my own.
+CO_AUTHORED = (("txtai", 2062, "https://github.com/neuml/txtai/pull/2062"),)
 # Markup/notebook bytes swamp real source code, so they are left out.
 EXCLUDE = {"Jupyter Notebook", "HTML", "CSS", "SCSS", "TeX", "Makefile", "Dockerfile", "Procfile"}
 
@@ -134,6 +137,9 @@ def contribution_links(merged, in_review):
         if prs:
             links = " · ".join(f'<a href="{escape(p["url"])}">{escape(p["repository"]["name"])} #{p["number"]}</a>' for p in prs)
             lines.append(f"**{label}:** {links}")
+    if CO_AUTHORED:
+        links = " · ".join(f'<a href="{escape(url)}">{escape(name)} #{number}</a>' for name, number, url in CO_AUTHORED)
+        lines.insert(1 if merged else 0, f"**Co-authored:** {links}")
     return "\n\n".join(lines)
 
 
