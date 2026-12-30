@@ -71,7 +71,7 @@ I specialize in **AI/ML systems** and **backend infrastructure**: training speci
 
 **Co-authored:** <a href="https://github.com/neuml/txtai/pull/2062">txtai #2062</a>
 
-**In review:** <a href="https://github.com/HKUDS/DeepTutor/pull/4004">DeepTutor #4004</a> · <a href="https://github.com/HKUDS/LightRAG/pull/5616">LightRAG #5616</a> · <a href="https://github.com/langfuse/langfuse/pull/23005">langfuse #23005</a> · <a href="https://github.com/langfuse/langfuse/pull/23001">langfuse #23001</a> · <a href="https://github.com/ranaroussi/yfinance/pull/3134">yfinance #3134</a> · <a href="https://github.com/microsoft/SkillOpt/pull/609">SkillOpt #609</a> · <a href="https://github.com/Canner/WrenAI/pull/2978">WrenAI #2978</a> · <a href="https://github.com/The-PR-Agent/pr-agent/pull/5417">pr-agent #5417</a> · <a href="https://github.com/TwiN/gatus/pull/2007">gatus #2007</a>
+**In review:** <a href="https://github.com/docling-project/docling/pull/6422">docling #6422</a> · <a href="https://github.com/HKUDS/DeepTutor/pull/4004">DeepTutor #4004</a> · <a href="https://github.com/HKUDS/LightRAG/pull/5616">LightRAG #5616</a> · <a href="https://github.com/langfuse/langfuse/pull/23005">langfuse #23005</a> · <a href="https://github.com/langfuse/langfuse/pull/23001">langfuse #23001</a> · <a href="https://github.com/ranaroussi/yfinance/pull/3134">yfinance #3134</a> · <a href="https://github.com/microsoft/SkillOpt/pull/609">SkillOpt #609</a> · <a href="https://github.com/Canner/WrenAI/pull/2978">WrenAI #2978</a> · <a href="https://github.com/The-PR-Agent/pr-agent/pull/5417">pr-agent #5417</a> · <a href="https://github.com/TwiN/gatus/pull/2007">gatus #2007</a>
 <!-- OPENSOURCE:END -->
 
 <p align="center">✦ ─────────────────────────── ✦</p>
